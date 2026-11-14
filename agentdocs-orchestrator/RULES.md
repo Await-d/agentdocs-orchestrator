@@ -1,116 +1,35 @@
-# RULES.md
+# Implementation Rules
 
-Status: Active
-Version: 1.2.0
-Last Updated: 2026-03-20
-Owner: Project Maintainer
+Version: 2.0.0
 
-## 1) Purpose
+这些是使用本技能的默认实施原则。遵守宿主规则、用户指示与项目的 `.agentdocs/local-rules.md`；读取技能不等于覆盖已有授权。
+本文件管实施原则；知识、状态和清理分别以对应策略为准，其他文档引用它们，避免重复定义。
 
-This file defines the **default** implementation guardrails for projects using the agentdocs-orchestrator skill.
-When process rules conflict across documents, this file takes precedence **unless the target project defines overrides**
-in `.agentdocs/local-rules.md`, which takes highest precedence for that project.
+## 授权与方案
 
-## 2) Scope
+- 开始修改前明确目标、影响范围、风险及验证方法，简短任务可在上下文中说明。
+- 用户已要求执行或批准方案时，在授权范围内继续；不为每个阶段或子任务重复确认。
+- 缺少会影响结果的关键信息、扩大范围或不可逆外部操作时，遵守宿主要求澄清或审批。
+- 用户仅要求分析、规划或审阅时，不修改目标实现。
 
-These rules apply to all implementation tasks, bug fixes, and refactors within the target project.
-They do not block read-only analysis tasks.
+## 分段与验证
 
-**Project-level customization**: Create `.agentdocs/local-rules.md` in your project to extend,
-restrict, or override any rule here. Local rules take precedence over this file.
+- 按依赖、风险、可审阅性和验证边界分段；不硬性要求每段最多三个文件。
+- 修复 bug 优先取得失败复现，再最小修复并验证回归；无法复现时明确证据限制，不编造 Red/Green。
+- 低风险文案修改检查链接、结构和一致性即可，不制造与行为无关的测试。
+- 对代码或可执行脚本运行与变更相称的检查，记录命令、结果和未验证项。
+- 验证通过即推进收尾；未发生变化时不反复运行同一检查。
 
-## 3) Hard Gates Before Coding
+## 状态与完成
 
-All items below must be satisfied before writing implementation code:
+- 只有协调者维护 workflow 和 master plan；worker 提交结果、证据和计划变更请求。
+- 验证后才标完成，并同步相关计划；失败、重试、废弃、新增和阻塞及时维护。
+- 在最终交付中说明结果、验证和实际限制；无需固定附两份重复清单。
+- 按 [memory-policy.md](memory-policy.md) 更新知识，按 [cleanup-policy.md](cleanup-policy.md) 归档与对账。
+- 实施完成、归档完成、清理完成分别陈述；有保留项就列明，不将其隐藏为“全部完成”。
 
-- [ ] Plan is written and includes goal, impacted files, risk analysis, and verification strategy
-- [ ] If the agentdocs skill is active for the task, a written Complexity Assessment and chosen mode are recorded before decomposition or direct execution
-- [ ] Explicit user approval is received. Approval signals include:
-  - English: "approved", "go ahead", "start", "ok", "yes", "proceed", "sounds good", "let's do it"
-  - Chinese: "好的", "开始", "开始吧", "可以", "没问题", "同意", "确认", "去做"
-- [ ] Verification baseline is defined
+## 项目适配
 
-If any item is missing: stop at planning and do not implement.
-
-## 4) Segmented Change Rule (>3 Files)
-
-If expected changes touch more than 3 files:
-
-1. Split work into stages
-2. Each stage must touch at most 3 files
-3. Verify each stage before starting the next stage
-
-Do not run one-pass broad edits across many files.
-
-## 5) TDD Rule for Bug Fixes
-
-Bug-fix tasks must follow Red-Green-Refactor:
-
-1. Red: create a failing repro script/test first
-2. Green: implement the minimal fix
-3. Refactor: improve code while keeping tests green
-
-No repro evidence means no fix implementation.
-
-## 6) Defensive Programming Deliverables
-
-After implementation, always attach both outputs:
-
-1. Potential Bug Checklist
-   - Regression risks
-   - Edge cases
-   - Error-path gaps
-   - Performance or memory side effects
-
-2. Test Case Checklist
-   - Happy path
-   - Edge case
-   - Failure path
-
-For bug fixes, also include:
-
-- Red evidence (before fix)
-- Green evidence (after fix)
-
-## 7) Completion Definition
-
-A task is not complete until all items are true:
-
-- [ ] Approval gate passed
-- [ ] For bug fixes, Red/Green evidence recorded
-- [ ] If >3 files, segmented stages followed
-- [ ] Potential Bug Checklist attached
-- [ ] Test Case Checklist attached
-- [ ] Verification commands and outcomes recorded
-- [ ] Completed tasks are checked off in `.agentdocs/workflow/<task-id>.md`
-- [ ] Full orchestration only: matching `.agentdocs/runtime/<task-id>/master_plan.md` statuses are synced to final task state
-- [ ] Implementation plan reflects actual work, including failed, retried, abandoned, newly discovered, obsolete, blocked, or unplanned tasks
-- [ ] No finished task remains marked pending in any plan artifact
-
-## 8) Self-Evolution Protocol
-
-When the user corrects process behavior:
-
-1. Update `.agentdocs/local-rules.md` in the **current project** with the new rule
-   (do NOT modify the skill's own RULES.md — that file lives in the skill directory and is not project-editable)
-2. Add a new entry in Rule Changelog below
-3. Apply the new rule immediately to all subsequent tasks in this project
-
-## 9) Violation Handling
-
-If a mandatory gate is violated:
-
-1. Stop further implementation
-2. Report the violation clearly
-3. Return to planning and request approval
-
-Do not continue with partial compliance.
-
-## 10) Rule Changelog
-
-| Date | Version | Change | Trigger | Effective |
-|------|---------|--------|---------|-----------|
-| 2026-02-06 | 1.0.0 | Initial rules baseline | User-defined process constraints | Immediate |
-| 2026-02-26 | 1.1.0 | Scope clarification; self-evolution targets local-rules.md; multilingual approval signals | Skill review | Immediate |
-| 2026-03-20 | 1.2.0 | Require written complexity scoring before routing; require workflow/master-plan marker sync for completion | User-reported routing + status-sync gaps | Immediate |
-| 2026-07-04 | 1.3.0 | Require implementation-plan maintenance as a completion gate for completed, failed, retried, abandoned, added, obsolete, blocked, and unplanned work | User-reported AI completion drift | Immediate |
+用户明确指出长期流程偏好时，先核对已有规则，在授权范围内更新目标项目的 `local-rules.md`。
+不把一次性要求自动升级为全局规则，不修改安装目录或其他项目的技能。
+本仓库内对技能本身的维护遵循用户授权，可修改这些源文件。

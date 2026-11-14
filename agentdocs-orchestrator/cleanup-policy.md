@@ -1,150 +1,97 @@
-# Cleanup Policy: Protected Lifecycle Operations
+# Cleanup Policy: Owned and Recoverable Closure
 
-Cleanup is a coordinator-only lifecycle operation. It is not a normal worker task,
-because it can delete evidence, hide failed attempts, or make workflow state
-impossible to audit.
+本文件是归档、清理与遗留项处理的权威策略。协调者负责收尾，执行者只报告结果及清理建议。
+记忆分层与容量遵循 [memory-policy.md](memory-policy.md)；以下路径均相对 `.agentdocs/`。
 
-## Cleanup Types
+Direct 的清单、验收、句柄释放证据和收尾结果记录在当前上下文，不创建或归档 workflow。
+下文工作流记录、归档和索引入口操作仅适用于已有持久 workflow；Direct 不为收尾创建这些产物。
 
-| Type | Target | When |
-|------|--------|------|
-| Runtime cleanup | `.agentdocs/runtime/<task-id>/` | After completion or archival gates pass |
-| Workflow archive cleanup | `.agentdocs/workflow/<task-id>.md` and `index.md` | After all task states are resolved |
-| Temporary artifact cleanup | locks, partial outputs, scratch files | After no task is running |
-| Orphan runtime cleanup | runtime without active workflow | Report via doctor first |
-| Stale lock cleanup | expired or ownerless lock files | After coordinator verifies no active writer |
+## Scope Manifest
 
-## Gate Types
+操作前在当前工作流记录本次收尾清单（manifest），逐项列出准确路径或句柄、归属、预期操作及状态：
 
-Cleanup uses different gates depending on the cleanup type. Do not apply final
-runtime cleanup gates to temporary recovery cleanup.
+- 当前工作流路径与预期归档路径 `workflow/done/<task-id>.md`。
+- 本任务的确切 `runtime/<task-id>/` 路径、结果文件、失败/重试记录及最终输出。
+- 本任务创建的临时文件、锁、草稿与外部临时路径；未知归属项单独标记。
+- 已知原生成员、后台任务、会话或进程句柄及其归属，不凭名称猜测成员身份。
+- `index.md` 的当前任务链接，以及需更新的主题、证据和其他引用。
+- 必须保留的证据目标路径、保留理由及负责人。
 
-### Archive Readiness Gates
+清单不是删除授权：用户授权本任务收尾，不代表授权清理其他任务、用户源码或无归属文件。
+目录内发现未列入清单或不属于本任务的文件时，停止整目录删除，核实归属或保留并记录。
 
-Archival is allowed only when all conditions are true:
+## Close Writers
 
-- no task in the current workflow is `running`
-- all tasks are `completed` or intentionally `abandoned`
-- workflow TODOs and runtime `master_plan.md` rows are synced
-- full orchestration mode has a generated `final_output.md`
-- memory sync is recorded as `completed`, `skipped`, or `not applicable`
-- retry and failure evidence has been preserved
+1. 停止本任务派发，收集结果，确认所有已知写入者已退出或释放写入权。
+2. 仅释放本任务拥有的分配句柄；复用成员保持在线，不删除或关闭。只有本任务独占创建且归属已确认的执行实例才可关闭，并核验结果。
+3. 锁过期不等于没有写入者；结合归属及实际运行状态确认，无法确认则保留锁和关联产物。
+4. 仍有写入者时，不移动其工作流或删除其文件，记录句柄、负责人和下一步。
 
-If any archive gate fails, archival must stop and the blocker must be recorded in
-workflow notes.
+## Acceptance and Archive Gates
 
-### Final Runtime Cleanup Gates
+归档前必须同时满足：
 
-Runtime deletion is allowed only when all archive readiness gates are true and:
+- 验收标准已核验；所有任务为 `completed` 或有明确理由的 `abandoned`，依赖影响已处理，无 `running` 项。
+- 工作流实施计划、TODO 和实际结果一致；存在 runtime `master_plan.md` 时逐项镜像同步。
+- 完整编排模式已有 `final_output.md`；失败、重试、废弃理由及必要验收依据可追溯。
+- 按记忆策略记录 `completed`、`skipped (no-new-knowledge)` 或 `not applicable` 及必要说明。
+- 本任务的写入执行已停止或写入权已释放，并已核验；复用成员可继续处理其他任务。必须保留的证据已落盘，受影响引用已更新且可访问。
 
-- the cleanup target is exactly the current task runtime path
-- no result, retry, error, or final-output evidence is still needed from runtime
-- the workflow has been archived or is being archived in the same coordinator step
+门槛不满足时停止归档，记录阻塞及后续动作，不将未验收结果标为完成。
+归档与 runtime 删除分开判定：归档门槛通过后，即使 runtime 删除有明确阻塞，也可归档并记录保留状态。
 
-If runtime cleanup is blocked after archival, keep the runtime and record the
-blocker in the archived workflow notes or `.agentdocs/index.md`.
+## Preserve and Archive
 
-### Temporary Recovery Cleanup Gates
+1. 将任务细节留在工作流，只把必要的持久审计证据保存至 `evidence/<task-id>/`；不复制全部 runtime。
+2. 核对保留证据的完整性、来源和必要性；按需保留失败/重试依据，避免覆盖前次尝试。
+3. 在移动或删除来源前更新引用；归档后的相对链接须按目标位置解析并验证。
+4. 确认归档目标不存在后，将当前工作流移至 `workflow/done/<task-id>.md`。
+5. 从 `index.md` 移除当前任务链接，保留必要主题入口；不追加已完成历史或逐任务总结。
+6. 若 runtime 必须保留，在归档工作流中记录确切路径、负责人、理由及下一步；不往索引追加清理日志。
 
-Temporary artifacts may be cleaned during active workflows when all conditions are
-true:
+## Exact Deletion
 
-- the coordinator has verified the artifact is stale, partial, or no longer owned
-  by an active writer
-- deleting it cannot hide a failure cause
-- any useful failure detail has been copied to the error log
-- the cleanup target is an exact file path, not a broad runtime glob
+仅在归档完成、必要证据已保留且不存在活跃写入者时，才允许删除本任务 runtime：
 
-## Runtime Cleanup
+- 从工作流任务 ID 与清单共同确认目标为确切的 `runtime/<task-id>/`；拒绝空 ID、根目录、父目录或路径穿越。
+- 规范化路径并解析真实位置，确认目标严格位于预期 runtime 根内，且不是 runtime 根本身。
+- 检查目标、祖先及内部符号链接；不得跟随链接越界，也不得让删除操作遍历到其他任务或用户目录。
+- 再核验清单归属、目录内容及写入状态；发现路径变化、未知内容或无法确认的符号链接时停止删除。
+- 仅删除核验通过的准确路径；禁用广泛 glob、全 runtime 扫除或按年龄批量删除。
+- 文件式工具删除后检查本任务空目录并移除，不能把“无文件”当作“目录已清理”；无可用能力时明确记录空目录保留项。
+- 不删除用户源码、无归属文件或其他任务产物，不为清理而终止无关成员。
 
-Allowed:
+临时恢复清理可在任务未结束时进行，但须逐个准确路径确认归属、无活跃写入者及无取证需要。
+有用的失败细节先保存并更新引用；锁、草稿或部分输出不能仅凭名字或时间戳判定可删。
 
-```bash
-rm -rf ".agentdocs/runtime/<task-id>"
-```
+## Post-Check and Closure Record
 
-Forbidden:
+操作后核验：归档及证据链接有效、索引当前任务入口已移除且符合预算、runtime 遗留已解释、临时产物及原生成员状态已确认。
+将结果写入归档工作流；未归档时写入当前工作流，并逐项对照 manifest：
 
-```bash
-rm -rf ".agentdocs/runtime/*"
-rm -rf ".agentdocs/runtime/"
-find .agentdocs/runtime -type d -delete
-```
+| 状态 | 必须记录 |
+|------|----------|
+| `cleanup: completed` | 已处理清单、检查结果；确认无未解释的本任务遗留或仍持有本任务写入权的执行者；复用成员在线不构成遗留 |
+| `cleanup: retained` | 每个保留项的确切路径或句柄、负责人、理由、下一步及适用的复查条件 |
 
-The coordinator must resolve `<task-id>` from the active workflow being archived
-or completed. Never infer cleanup targets from broad glob patterns.
+若部分清理成功、部分保留，整体记录 `retained` 并区分已完成项；不得仅凭归档成功声明清理完成。
+缺失产物或未知成员状态也必须明确记录，不能省略后检查。
 
-## Evidence Retention
+## Legacy Residue Audit
 
-Do not delete or overwrite:
+历史遗留检查只盘点和报告，不自动删除，也不将本次收尾授权扩展为全局清理授权。
 
-- failed attempt outputs
-- retry attempt files
-- error logs
-- final output used for memory sync
-- abandoned task rationale
+| 分类 | 判定与处理 |
+|------|------------|
+| `retained` | 已有明确保留理由；核验路径、归属和后续动作 |
+| `orphan` | 当前及归档记录都无法关联；先排查重命名或遗失，暂留待确认；已归档且有保留原因的属于 retained |
+| `stale` | 疑似过期锁、临时文件或失联句柄；核验归属与写入者，不按时间直接删除 |
 
-When retrying a task, write attempt-specific files if the default result path
-would overwrite prior evidence, for example:
+报告应列出准确路径或句柄、分类依据、已知负责人及建议下一步；其他任务的删除需独立确认授权和上述检查。
 
-```text
-.agentdocs/runtime/<task-id>/results/agent-03-attempt-1.md
-.agentdocs/runtime/<task-id>/results/agent-03-attempt-2.md
-.agentdocs/runtime/<task-id>/results/agent-03-result.md
-```
+## Idempotent Recovery
 
-## Temporary Artifact Cleanup
-
-Temporary artifacts may be cleaned after:
-
-- all writers are inactive
-- partial files are not needed to explain a failure
-
-Examples:
-
-- stale lock files
-- `.tmp` aggregation files
-- partial result drafts
-
-If a temporary file explains a failure, move its key details into the error log
-before deleting it. Temporary cleanup does not require all workflow tasks to be
-completed.
-
-## Orphan Runtime Handling
-
-An orphan runtime is a `.agentdocs/runtime/<task-id>/` directory without a matching
-active workflow.
-
-Default behavior:
-
-1. Report it via `agentdocs doctor`.
-2. Determine whether the matching workflow was archived, deleted, or renamed.
-3. Preserve the runtime until the coordinator confirms it is not needed.
-4. Clean only the confirmed orphan runtime path.
-
-Doctor may recommend cleanup, but it must not silently delete orphan runtimes.
-
-## Archive Cleanup
-
-Archival must happen before runtime deletion:
-
-1. Verify lint, state-machine gates, and archive readiness gates.
-2. Record memory sync decision.
-3. Move workflow to `.agentdocs/workflow/done/<task-id>.md`.
-4. Remove the current-task entry from `.agentdocs/index.md`.
-5. Delete `.agentdocs/runtime/<task-id>/` only if final runtime cleanup gates pass.
-
-If archive succeeds but runtime cleanup is blocked, keep the runtime and record the
-blocker in the archived workflow notes or index.
-
-## Worker Restrictions
-
-Workers must not:
-
-- delete runtime directories
-- archive workflow docs
-- edit `.agentdocs/index.md`
-- remove lock files owned by other agents
-- claim cleanup completion without coordinator confirmation
-
-Workers may recommend cleanup in result files.
+- 重试收尾前先读取清单和实际状态；已删除且符合预期的项视为已处理，不重建临时产物。
+- 工作流已归档时，停止重复移动并复用既有归档核验剩余清理；绝不覆盖归档。
+- 当前路径与归档路径同时存在、任务身份不符或归档目标冲突时，停止并记录冲突，不猜测替换。
+- 保留项继续使用原路径、证据和状态记录，核对后补做未完成步骤；重复执行不得丢失证据或扩大删除范围。

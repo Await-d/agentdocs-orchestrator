@@ -4,6 +4,11 @@ Agents often finish the work but forget to maintain the implementation plan. Thi
 policy makes plan maintenance a required completion gate, not an optional
 documentation cleanup.
 
+File and section requirements below apply to Lightweight / Full orchestration.
+Direct maintains equivalent progress and verification in context; it never creates
+a workflow solely to satisfy this policy. Existing artifacts need only the missing
+information required for current acceptance or safe closure, not a template rewrite.
+
 ## Principle
 
 The workflow implementation plan is the source of coordination truth. It must
@@ -31,8 +36,8 @@ Before saying a task is done, perform this sequence:
 3. In full orchestration mode, update the matching `master_plan.md` row.
 4. Append a short note when the actual work differs from the original plan.
 5. Add newly discovered follow-up tasks if they are required for the user's goal.
-6. Mark obsolete tasks as abandoned or removed with a reason instead of leaving
-   them pending.
+6. Mark obsolete tasks abandoned with a reason, retaining their stable IDs and
+   history instead of deleting them or leaving them pending.
 
 If no matching task id exists, create one or add a note explaining why the work
 was unplanned. Do not report completion while the implementation plan omits the
@@ -45,7 +50,7 @@ Plan drift is expected. Silent drift is not allowed.
 | Drift | Required action |
 |-------|-----------------|
 | New required work discovered | Add a new pending task with dependencies |
-| Planned work no longer needed | Mark abandoned/removed and explain why |
+| Planned work no longer needed | Mark abandoned, retain its ID, explain why |
 | Scope changed by user | Record the new scope in notes and update tasks |
 | Task completed differently than planned | Keep the task id, update notes with actual approach |
 | Partial completion | Leave task unchecked or split completed and remaining work |

@@ -24,7 +24,7 @@
     "should_trigger": true
   },
   {
-    "query": "我不是要你直接写代码，先把任务难度分级、选执行模式、列出 TODO 和依赖关系。",
+    "query": "我不是要你直接写代码，先判断持久协调和恢复需求、选执行模式、列出 TODO 和依赖关系。",
     "should_trigger": true
   },
   {
@@ -36,7 +36,7 @@
     "should_trigger": true
   },
   {
-    "query": "给我做个 roadmap，把这个跨模块 bugfix 分阶段推进，每阶段不要超过 3 个文件，并明确哪些子任务能平行处理。",
+    "query": "给我做个 roadmap，把这个跨模块 bugfix 按可验收单元分阶段推进，明确依赖、允许修改的文件和可并行部分，不按固定文件数拆分。",
     "should_trigger": true
   },
   {
@@ -49,6 +49,18 @@
   },
   {
     "query": "AI 做完任务后总忘记维护实施方案，请把 workflow 里的计划同步变成强制完成门禁。",
+    "should_trigger": true
+  },
+  {
+    "query": "请复用团队里现有成员和队友，让 teammate 检查接口、worker 检查日志，同一轮开始，最多并发两位，最后由你核验并合并结果。",
+    "should_trigger": true
+  },
+  {
+    "query": "`.agentdocs/index.md` 已经塞满历次任务总结了，请按主题合并知识、修订已有结论并压缩导航，迁移验证后再移除旧正文。",
+    "should_trigger": true
+  },
+  {
+    "query": "请对账已归档任务留下的 runtime、过期锁和失联分配句柄，区分 retained、orphan、stale，列清归属和下一步，不要批量删除。",
     "should_trigger": true
   },
   {
@@ -93,6 +105,14 @@
   },
   {
     "query": "给我简单列一下修 `src/lib/slug.ts` 这个单文件 bug 的两步计划就行，不需要 workflow，也不要 `.agentdocs`。",
+    "should_trigger": false
+  },
+  {
+    "query": "只管理通讯录群组成员：把小王加入值班群、移除离职队友，再把 teammate 的显示名改一下；不分配任务，也不执行任何项目工作。",
+    "should_trigger": false
+  },
+  {
+    "query": "只解释并发编程里的 worker、线程池和任务依赖有什么区别，给一个小例子即可；不要协调成员、派发工作或创建执行计划。",
     "should_trigger": false
   }
 ]

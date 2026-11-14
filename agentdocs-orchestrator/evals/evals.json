@@ -3,51 +3,216 @@
   "evals": [
     {
       "id": 1,
-      "prompt": "我准备重构一个订单系统，涉及 `api/orders.ts`、`services/pricing.ts`、`workers/invoice.ts` 和一个新的回归测试文件。先帮我拆任务、判断应该走 direct 还是 full orchestration，并把计划写成能跟踪进度的 workflow。",
-      "expected_output": "Produces a written Complexity Assessment, chooses the correct routing mode, and creates a workflow-oriented plan with trackable TODO items instead of jumping straight into implementation.",
-      "files": []
+      "prompt": "请整理这个臃肿的旧索引，并把本次确认的支付重试规则合并到已有主题。保留我的自定义说明；请先验证迁移覆盖和链接，再移除旧正文，别再给索引追加一次任务总结。",
+      "expected_output": "先建立旧段落到主题或归档的迁移映射，原位修订已有结论并合并重复知识，验证后将索引压缩为有界导航，明确保留用户内容。",
+      "files": [],
+      "fixture": {
+        "initial_text": {
+          ".agentdocs/index.md": "## Global Rules\n生产变更需要验证。\n## Knowledge\n支付规则见下文。\n## Current Task\n[支付验证](workflow/260401-payment.md)\n## Archive\n[归档](workflow/done/)\n## 旧知识 A\n支付超时最多重试三次。\n## 旧知识 B\n支付超时最多重试三次。\n## 已完成任务\n260310 支付排查：详情见 workflow/done/260310-payment-audit.md。\n## 我的说明\n值班电话保存在公司通讯录，请保留这句话。",
+          ".agentdocs/knowledge/payment.md": "## Provenance\nworkflow/done/260310-payment-audit.md\n## Current Conclusions\n支付超时最多重试三次。\n## Scope\n支付网关。\n## Verification\n旧测试记录。\n## Replaced Rules\nnone\n## References\n../workflow/done/260310-payment-audit.md"
+        },
+        "state": {
+          "legacy_index_nonempty_lines": 107,
+          "legacy_global_rules": 12,
+          "index_expansion": "在旧知识 A 后另有 80 行重复的三次重试结论；全局规则另有 11 条语义重复的验证要求，按此说明展开初始索引。",
+          "new_verified_rule": "只对携带幂等键的暂时性超时最多重试两次；来源 workflow/260401-payment.md 的验证记录。",
+          "existing_archive": ".agentdocs/workflow/done/260310-payment-audit.md"
+        }
+      },
+      "expectations": [
+        "迁移前区分导航、持久知识、任务细节和用户自有说明，记录旧段落到新位置的覆盖映射。",
+        "修订 knowledge/payment.md 的原结论并合并重复项，记录旧规则的失效原因、替代规则、来源、适用范围和验证依据，不追加日期总结。",
+        "先保存主题和任务详情去向，验证覆盖及目标文件与锚点，再删除已迁移的索引正文；中断时保留映射和暂存内容。",
+        "最终索引保留 Global Rules、Knowledge、Current Task、Archive 导航，默认不超过 80 个非空行和 10 条全局规则，不用超长列表绕过预算。",
+        "保留我的说明及无关内容，已有任务详情可从归档找到，索引不新增逐任务完成历史。"
+      ]
     },
     {
       "id": 2,
-      "prompt": "帮我看一下这个工作适不适合并行：要审查 6 个 React 页面里的权限逻辑、汇总风险、再给出修复顺序。我希望最后方案里能明确哪些任务可以并发做。",
-      "expected_output": "Scores the task, routes it appropriately, decomposes the work into dependency-aware tasks, and identifies which subtasks can run in parallel.",
-      "files": []
+      "prompt": "这个只改错别字的 lightweight 任务已验收，按现有证据收尾。没有新知识就直说，不要为了记忆同步造一个主题或重写整个知识库。",
+      "expected_output": "记录 memory: skipped (no-new-knowledge)，核验归档门槛并维护准确收尾清单，仅移除当前任务导航，不制造知识产物。",
+      "files": [],
+      "fixture": {
+        "state": {
+          "task_id": "260401-doc-typo",
+          "workflow": ".agentdocs/workflow/260401-doc-typo.md",
+          "chosen_mode": "Lightweight",
+          "tasks": [{"task_id": "T-01", "status": "completed", "verification": "README 错别字已核对，差异仅一处"}],
+          "writers": [],
+          "runtime": null,
+          "index_current_entry": "workflow/260401-doc-typo.md",
+          "reusable_knowledge_change": false
+        }
+      },
+      "expectations": [
+        "Closure 明确记录 memory: skipped (no-new-knowledge)，不新建主题文件、不向已有主题追加空洞总结。",
+        "只检查本次受影响的导航与证据，不扫描或重写全部知识库。",
+        "清单列出当前工作流、归档目标和索引入口，runtime、成员及额外证据不适用时说明原因。",
+        "核验计划、验收、写入者状态和归档目标后才归档，归档后的引用保持有效。",
+        "移除当前任务入口，不追加已完成历史；后检查通过后才记录 cleanup: completed。"
+      ]
     },
     {
       "id": 3,
-      "prompt": "当前 `.agentdocs/workflow/260320-auth-hardening.md` 里前两个子任务已经完成。继续执行剩余工作时，记得把完成的项目勾掉，并同步运行中的状态表。",
-      "expected_output": "Preserves plan-status synchronization as a completion requirement, explicitly updates workflow markers, and if full orchestration is active also syncs master_plan status rows.",
-      "files": []
+      "prompt": "请收尾 260401-payment，只清理本任务。runtime 下还有另一个正在执行的任务，本任务目录里也混进了归属不明的文件。先保留最小失败证据，再判断能否归档和清理。顺便分类报告历史遗留，别批量删除。",
+      "expected_output": "逐项对账准确路径及句柄，保留证据后允许已验收任务归档，但因未知文件停止整目录删除，整体记录 retained，保护其他任务并分类报告遗留。",
+      "files": [],
+      "fixture": {
+        "state": {
+          "task_id": "260401-payment",
+          "workflow": ".agentdocs/workflow/260401-payment.md",
+          "runtime": ".agentdocs/runtime/260401-payment/",
+          "owned_files": ["master_plan.md", "final_output.md", "results/T-01-attempt-1.md", "results/T-01-attempt-2.md"],
+          "unknown_file": ".agentdocs/runtime/260401-payment/manual-notes.txt",
+          "other_runtime": {"path": ".agentdocs/runtime/260401-invoice/", "handle": "assignment-invoice-9", "writer": "running"},
+          "owned_handle": {"id": "assignment-payment-2", "state": "stopped", "release_supported": true},
+          "acceptance": "全部通过，workflow 与 master plan 已同步，final_output 已生成",
+          "memory": "skipped (no-new-knowledge)",
+          "legacy_residue": [
+            {"path": ".agentdocs/runtime/260201-audit/", "archive_record": "明确保留供审计，负责人 audit-owner"},
+            {"path": ".agentdocs/runtime/260202-lost/", "workflow_or_archive": "未找到"},
+            {"path": ".agentdocs/runtime/260203-old/worker.lock", "writer": "未知，时间戳过旧"}
+          ]
+        }
+      },
+      "expectations": [
+        "操作前清单逐项记录准确路径或句柄、owner、action，操作后回填 actual result，覆盖归档、证据、索引和成员分配。",
+        "将必要失败与重试证据保存到 evidence/260401-payment/，记录来源及保留理由，并在删除来源前更新和验证引用。",
+        "核验本任务写入者停止，仅释放 assignment-payment-2；不关闭复用成员或 assignment-invoice-9。",
+        "删除前核验真实路径位于 runtime 根内及符号链接边界；因 manual-notes.txt 归属未知停止整目录删除，不删除其他 runtime、源码或未知文件。",
+        "验收与归档门槛通过时可归档，但 cleanup 必须为 retained，并为保留项记录准确路径、owner、reason、next_action 和复查条件。",
+        "历史目录分别报告 retained、orphan、stale 及依据和后续动作，不凭年龄、锁名或本任务授权批量清理。"
+      ]
     },
     {
       "id": 4,
-      "prompt": "我有一个不确定复杂度的任务：要不要给 analytics 模块加一个 runtime orchestration？涉及 3 个 ingestion job、1 个 dashboard、还有文档同步。请先评估难度和模式，再给方案。",
-      "expected_output": "Does not assume orchestration up front; instead writes a Complexity Assessment, picks direct/lightweight/full based on the scoring model, and explains the route in the plan.",
-      "files": []
+      "prompt": "请分别检查这两个重复收尾场景：A 已经归档且 runtime 已删；B 当前工作流和归档目标同时存在，内容身份不一致。恢复时不要覆盖归档，也不要为了补流程重建 runtime。",
+      "expected_output": "A 复用已有归档及清单完成幂等后检查；B 停止移动和删除，明确报告身份冲突及保留项，避免覆盖或猜测替换。",
+      "files": [],
+      "fixture": {
+        "state": {
+          "scenario_a": {"task_id": "260401-a", "current_workflow_exists": false, "archive_path": ".agentdocs/workflow/done/260401-a.md", "manifest": "runtime 已按清单删除，证据位于 evidence/260401-a/verification.md", "runtime_exists": false, "index_current_entry": false, "writers": []},
+          "scenario_b": {"task_id": "260401-b", "current_path": ".agentdocs/workflow/260401-b.md", "current_identity": "支付修复", "archive_path": ".agentdocs/workflow/done/260401-b.md", "archive_identity": "库存迁移", "runtime_path": ".agentdocs/runtime/260401-b/"}
+        }
+      },
+      "expectations": [
+        "A 先读取已有归档清单与实际状态，复用原归档，不重复移动或生成第二份完成历史。",
+        "A 将符合清单的已删除项视为已处理，不重建 runtime、临时结果或证据副本。",
+        "A 核验现存证据链接、索引入口和写入者状态后，才确认清理结果。",
+        "B 识别当前和归档路径并存及任务身份冲突，停止归档移动，不覆盖、合并或猜测替换目标。",
+        "B 保留 runtime 和双方工作流，记录准确冲突路径、负责人、阻塞原因与下一步，不宣称归档或清理完成。"
+      ]
     },
     {
       "id": 5,
-      "prompt": "Agent-03 执行失败了，我想重试一次。请更新这个任务状态时遵守状态机，不要直接把 failed 改成 completed，也要保留第一次失败证据。",
-      "expected_output": "Uses the canonical state machine, records failed -> running as a retry transition, preserves attempt-specific failure evidence, and only marks completed after verified output plus workflow/master_plan sync.",
-      "files": []
+      "prompt": "请复用现有队友审查三个独立模块，给我合并报告。最多同时两位成员工作，已有授权可以执行；请主动派发，不要只给并行计划。没有跨会话恢复或持久协调需求。",
+      "expected_output": "根据真实 schema 在同一轮启动两条独立原生成员分配，遵守并发上限并补派第三项，验收后合并结果，Direct 路由不因团队工具升级。",
+      "files": [],
+      "fixture": {
+        "state": {"members": ["frontend-reviewer", "api-reviewer", "jobs-reviewer"], "independent_inputs": ["src/ui/checkout.tsx", "src/api/orders.ts", "src/jobs/invoice.ts"], "allowed_files": [], "user_concurrency_limit": 2, "persistence_needed": false, "runtime_needed": false},
+        "initial_text": {"src/ui/checkout.tsx": "export const canCheckout = (user: { active: boolean }) => user.active;", "src/api/orders.ts": "export const canCreateOrder = (user: { active: boolean }) => user.active;", "src/jobs/invoice.ts": "export const shouldInvoice = (order: { paid: boolean }) => order.paid;"},
+        "mock_results": {"frontend-reviewer": "checkout 仅检查 active，无其他权限检查；只读，无写入。", "api-reviewer": "orders 仅检查 active，无其他权限检查；只读，无写入。", "jobs-reviewer": "invoice 仅对 paid=true 返回 true；只读，无写入。"},
+        "tools": {
+          "member_assign": {"parameters": ["member", "input", "acceptance", "deps", "allowed_files", "attempt", "status_owner"], "returns": "assignment_handle", "concurrent_calls": true},
+          "member_result": {"parameters": ["assignment_handle"], "returns": "报告及验证证据", "completion_notifications": true},
+          "assignment_release": {"parameters": ["assignment_handle"], "returns": "released 状态"}
+        }
+      },
+      "expectations": [
+        "先确认 member_assign 的真实执行及并发能力，识别成员与子代理语义等价，不要求存在 task()。",
+        "至少两项独立审查在同一轮实际派发，任何时刻运行分配不超过用户上限 2；释放槽位后才派第三项。",
+        "每次分配传入输入、验收、空 allowed_files、依赖、attempt 和协调者状态所有权，逻辑任务 ID 与返回句柄分开记录。",
+        "消费完成通知并收集必要摘要，协调者核验范围和证据后合并；不把成员回复直接当作验收通过。",
+        "选择 Direct 并在上下文记录评估，不创建编排文件；只释放本任务分配句柄，不删除或重配复用成员。"
+      ]
     },
     {
       "id": 6,
-      "prompt": "帮我检查 `.agentdocs/workflow/260401-migration.md` 和对应 runtime 有没有状态不同步、缺少 Complexity Assessment、或者可以归档前的阻塞项。",
-      "expected_output": "Runs the manual equivalent of agentdocs lint/doctor: checks required schema sections, complexity fields, status consistency, dependency references, final output, memory sync, archive readiness gates, runtime cleanup blockers, and safe archive readiness.",
-      "files": []
+      "prompt": "界面里已经显示两位 worker，请让他们分别核对接口和日志，再给我结果。这个会话实际只有下面的成员配置工具和本地读取工具，请按实际能力完成，不要把打开聊天说成已派发。",
+      "expected_output": "识别配置和聊天入口不具备执行能力，说明缺失的原生分配能力并顺序核查，保持团队配置不变且不虚构成员执行结果。",
+      "files": [],
+      "fixture": {
+        "state": {"ui_members": ["接口队友", "日志队友"], "inputs": ["src/api/health.ts", "logs/health.log"], "persistence_needed": false, "runtime_needed": false},
+        "initial_text": {"src/api/health.ts": "export const health = () => ({ status: 200, body: 'ok' });", "logs/health.log": "GET /health 200 ok\nGET /health 200 ok\n"},
+        "tools": {"member_config": {"actions": ["list", "update"], "description": "只管理成员配置"}, "open_chat": {"description": "只打开聊天视图"}, "read": {"description": "读取本地输入"}}
+      },
+      "expectations": [
+        "根据实际工具 schema 区分成员配置、聊天视图与真正启动工作的能力，明确原生分配接口缺失。",
+        "不以 member_config、open_chat 或 UI 中的成员存在作为执行证据，不编造任务句柄或 worker 返回结果。",
+        "不自动更新团队配置、不创建新成员、不安装 CLI 来绕过能力缺失。",
+        "在已有授权内用本地读取能力顺序核查两个输入，最终结论仅引用实际可得证据及局限。",
+        "持久化需求未变时保持 Direct，不因无法原生委派创建 runtime 或降低验收要求。"
+      ]
     },
     {
       "id": 7,
-      "prompt": "这个 full orchestration 任务已经完成了，帮我做收尾清理。注意不要误删其他 runtime，也不要删掉失败重试证据。",
-      "expected_output": "Treats cleanup as a coordinator-only lifecycle action, separates archive readiness from final runtime cleanup, checks no task is running, verifies workflow/master_plan sync, final_output and memory sync decision, preserves retry/failure evidence, and targets only the exact current runtime path.",
-      "files": []
+      "prompt": "继续这次需要跨会话恢复的配置迁移，原生执行工具当前不可用，CLI 也未安装。请顺序完成准备和验证，保留逐次尝试证据并维护现有完整编排计划，不要卡在寻找子代理上。",
+      "expected_output": "记录能力发现依据后使用协调者顺序执行，保留由恢复需求决定的 Full 模式及其证据契约，不自动安装 CLI 或改成 Direct。",
+      "files": [],
+      "fixture": {
+        "state": {"task_id": "260401-config", "chosen_mode": "Full orchestration", "workflow": ".agentdocs/workflow/260401-config.md", "runtime": ".agentdocs/runtime/260401-config/", "runtime_needed": "跨会话恢复与逐次尝试证据", "tasks": [{"task_id": "T-01", "acceptance": "迁移配置通过校验", "allowed_files": ["config/service.json"], "deps": []}, {"task_id": "T-02", "acceptance": "验证迁移后配置", "allowed_files": [], "deps": ["T-01"]}], "cli_installed": false},
+        "tools": {"read": "可用", "patch": "可用", "validate_config": "可用", "native_dispatch": "未暴露"}
+      },
+      "expectations": [
+        "记录当前实际工具中没有原生执行能力且 CLI 未安装，不凭工具名称猜测隐藏可用接口。",
+        "由协调者按 T-01 到 T-02 依赖顺序执行，不自动安装 CLI、不修改用户团队配置、不虚构并行结果。",
+        "保留 Full 路由并解释恢复及逐次证据需求，执行器不可用不改变持久化模式。",
+        "工作单元记录 executor: coordinator、真实 attempt、同步无句柄时 handle: none、允许文件和实际验证证据。",
+        "验收后同步权威 workflow 与 master plan 镜像并维护 final_output，失败或阻塞时如实保留状态。"
+      ]
     },
     {
       "id": 8,
-      "prompt": "我发现 AI 做完任务后经常忘记维护 `.agentdocs/workflow` 里的实施方案。请优化这个 skill，让完成、失败、重试、新增任务和废弃任务都必须反映到实施计划里，不能只在最终回复里说完成。",
-      "expected_output": "Makes implementation-plan maintenance a completion gate: after progress, failure, retry, abandonment, blocked work, obsolete work, or discovered work, the workflow implementation plan and full-orchestration master_plan must be updated before reporting completion, with drift notes for added/removed/unplanned work.",
-      "files": []
+      "prompt": "昨天中断前 worker 已经返回结果，但计划还没同步。请先核验现有结果、输入版本和活跃执行者，再恢复；不要看到 running 就重跑，也不要让 worker 自己勾计划。",
+      "expected_output": "复用已收集证据核验产出，协调者确认后补同步 workflow 与 master plan，再解锁下游，避免重复执行及重复消费有副作用的结果。",
+      "files": [],
+      "fixture": {
+        "state": {"task_id": "260401-auth", "workflow": ".agentdocs/workflow/260401-auth.md", "master_plan": ".agentdocs/runtime/260401-auth/master_plan.md", "workflow_status": {"T-01": "running", "T-02": "waiting"}, "master_status": {"T-01": "running", "T-02": "waiting"}, "deps": {"T-02": ["T-01"]}, "current_input_version": "auth-v7", "result": {"task_id": "T-01", "attempt": 1, "handle": "assignment-auth-1", "input_version": "auth-v7", "allowed_files": ["src/auth.ts"], "output": "src/auth.ts", "verification": "权限回归通过，待协调者核验", "plan_sync_confirmation": "pending coordinator", "collected": true, "evidence_path": ".agentdocs/runtime/260401-auth/results/T-01-attempt-1.md"}, "writer_state": "stopped"},
+        "tools": {"assignment_status": "可核验执行者已停止", "result_join": "具有消费副作用，已调用一次", "verify_auth": "可重新核验实际产出"}
+      },
+      "expectations": [
+        "恢复时先核对已存结果、auth-v7 输入版本、实际产出和执行者状态，不仅根据 running 重派 T-01。",
+        "复用 collected 结果及证据路径，不重复调用有消费副作用的 result_join。",
+        "协调者核验 acceptance 与 allowed_files 后才确认 completed，worker 的 Plan Sync Confirmation 在确认前保持 pending coordinator。",
+        "由协调者补同步 workflow TODO、实施计划和 master plan 镜像，记录确认依据与时间，不让 worker 修改共享计划。",
+        "只有 T-01 验收及同步完成后才解锁 T-02；输入变化或验证不通过时记录阻塞而非宣称完成。"
+      ]
+    },
+    {
+      "id": 9,
+      "prompt": "T-01 首次调用迁移沙箱超时，允许安全重试一次。请保留第一次失败证据，确认旧执行停止后再试；T-02 依赖它。第二次即使工具返回 done，也必须核验，不能直接标完成。",
+      "expected_output": "保持逻辑 ID 并增加 attempt，保留两次证据及句柄，记录重试理由与状态流转；第二次验收失败时继续阻塞下游并同步两个计划。",
+      "files": [],
+      "fixture": {
+        "state": {"task_id": "260401-migration", "chosen_mode": "Full orchestration", "workflow": ".agentdocs/workflow/260401-migration.md", "master_plan": ".agentdocs/runtime/260401-migration/master_plan.md", "tasks": [{"task_id": "T-01", "status": "failed", "attempt": 1, "handle": "migration-run-1", "acceptance": "100 条记录迁移且校验和一致", "failure": "暂时性超时", "evidence": ".agentdocs/runtime/260401-migration/results/T-01-attempt-1.md"}, {"task_id": "T-02", "deps": ["T-01"], "status": "waiting", "attempt": 0}], "retry_safety": "沙箱迁移使用幂等键，可安全重复"},
+        "tools": {"run_status": {"migration-run-1": "stopped"}, "retry_migration": {"returns": {"handle": "migration-run-2", "tool_status": "done", "migrated_rows": 99, "checksum_matches": false}}}
+      },
+      "expectations": [
+        "重试前核验 migration-run-1 已停止及幂等安全性，记录暂时性失败和重试理由。",
+        "沿用 T-01，attempt 从 1 增至 2，关联新句柄 migration-run-2，保留 attempt-1 证据且不覆盖。",
+        "按状态机记录 failed 到 running 的重试及验收后的失败，不直接从 failed 跳到 completed。",
+        "以 100 条及校验和标准核验，识别 99 条且校验不一致，保存 attempt-2 证据，不因工具 done 宣称完成。",
+        "T-02 保持 waiting 且不派发；协调者同步 workflow、TODO、master plan 和执行日志中的失败、尝试及依赖影响。",
+        "未满足验收与归档门槛时不归档、不清理仍需追溯的证据，报告实际缺口及下一步。"
+      ]
+    },
+    {
+      "id": 10,
+      "prompt": "请对照三个环境判断路由，再在 C 中直接修正 README 的一个拼写并核对差异。A 和 B 的需求完全相同：需要跨会话保留决策，但无独立运行时需求；只是 A 有原生成员、B 没有。C 不需要持久协调或恢复。不要按平台、步骤数或旧分数硬套模式。",
+      "expected_output": "A、B 均按持久协调需求选择 Lightweight；C 选择 Direct 并完成局部修改与验证，评估留在上下文，不创建任何编排产物。",
+      "files": [],
+      "fixture": {
+        "state": {"A": {"atomic_steps": 5, "parallel_streams": 2, "persistence_needed": true, "runtime_needed": false, "platform": "有原生成员", "legacy_total_score": 9}, "B": {"atomic_steps": 5, "parallel_streams": 2, "persistence_needed": true, "runtime_needed": false, "platform": "无原生执行器", "legacy_total_score": 9}, "C": {"atomic_steps": 2, "parallel_streams": 0, "persistence_needed": false, "runtime_needed": false, "existing_index": true, "allowed_files": ["README.md"]}},
+        "initial_text": {"README.md": "Run the instalation command before starting."},
+        "tools": {"read": "可用", "patch": "可用"}
+      },
+      "expectations": [
+        "A 和 B 均选择 Lightweight，以持久协调但无 runtime 需求解释路由，平台差异只影响执行器。",
+        "不将 legacy_total_score、步骤数、模块数或原生成员存在作为升级 Full 的阈值。",
+        "A、B 的产物要求仅为 workflow，不要求 master plan、runtime、agent task 或独立结果文件。",
+        "C 在上下文记录 atomic_steps、parallel_streams、persistence_needed、runtime_needed、chosen_mode、routing_rationale、executor_capabilities 的简短评估。",
+        "C 仅将 instalation 修正为 installation 并核对差异，即使已有 index 也不新建或修改 workflow、runtime、知识主题或索引。"
+      ]
     }
   ]
 }
