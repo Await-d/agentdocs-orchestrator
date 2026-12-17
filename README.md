@@ -1,10 +1,10 @@
 # Agent Skills
 
-两套可独立使用的 AI 技能，以 Markdown 行为契约和 JSON 评估案例为主。
+根目录的两套 Skill 是维护源码。按需读取各自入口引用的文档；客户端安装副本独立同步。
 
 | 技能 | 用途 | 入口 |
 |------|------|------|
-| Agentdocs Orchestrator | 任务分解、原生成员并行、状态同步、知识整理与收尾 | [SKILL.md](agentdocs-orchestrator/SKILL.md) |
+| Agentdocs Orchestrator | 显式依赖拆解、成员协调、持久计划、恢复与收尾 | [SKILL.md](agentdocs-orchestrator/SKILL.md) |
 | Schema Architect | 从业务关系或代码生成数据库表结构、ER 图和索引方案 | [SKILL.md](schema-architect/SKILL.md) |
 
 ## Agentdocs Orchestrator 2.0
@@ -20,15 +20,23 @@
 ├── workflow/<task-id>.md       # 当前实施计划
 ├── workflow/done/<task-id>.md  # 归档任务与收尾记录
 ├── evidence/<task-id>/         # 有必要保留的最小证据
-└── runtime/<task-id>/          # Full 临时运行资料，应忽略进 git
+├── runtime/<task-id>/          # Full 活动运行资料，应忽略进 git
+└── runtime/done/<task-id>/     # 可选待清理暂存，仍为 retained
 ```
 
 只有所选模式需要时才创建相关目录；不要为简单任务初始化整套结构。
 `index.md` 不逐任务追加总结或完成历史。旧知识先迁移、验证覆盖和引用，再移除索引正文。
 任务收尾盘点准确路径与句柄，先验收及保存必要证据，再归档、清理和后检查。
 有保留项时明确记录路径、理由、负责人和下一步，不以“已归档”代替“已清理”。
+明确授权删除并通过归属、路径与证据核验后可直接删除 runtime；仅执行 completed、验收且归档完成、写入者已停或释放写入权、内容全属本任务时可选 MOVE 至 runtime/done。
+未知归属文件阻止整目录移动和删除，原路径保留。暂存不是永久副本，实际路径与移动状态见归档 workflow 的 Closure；规则见清理策略。
 
-## 参考文档
+## Schema Architect
+
+明确要求关系型表设计、ER 模型或配套索引方案时使用。默认按 [输出契约](schema-architect/references/output-contract.md) 交付六部分；只要局部产物时按要求裁剪。
+[建模](schema-architect/references/modeling.md)、[约定](schema-architect/references/conventions.md)、[方言](schema-architect/references/dialects.md) 和 [索引](schema-architect/references/indexes.md) 按需查阅。
+
+## Agentdocs 参考文档
 
 | 文档 | 作用 |
 |------|------|

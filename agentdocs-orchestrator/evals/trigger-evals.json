@@ -64,6 +64,10 @@
     "should_trigger": true
   },
   {
+    "query": "请核对 `.agentdocs/runtime/done/260401-payment/` 的暂存记录与归档 workflow，确认旧 runtime 是否已移动，补齐实际路径和链接，再分别盘点 runtime 与 runtime/done 两层遗留；不要重建旧目录或把 done 容器当成 orphan。",
+    "should_trigger": true
+  },
+  {
     "query": "请修一下 `src/utils/date.ts` 里一个格式化 bug，应该就一两行。",
     "should_trigger": false
   },
@@ -113,6 +117,22 @@
   },
   {
     "query": "只解释并发编程里的 worker、线程池和任务依赖有什么区别，给一个小例子即可；不要协调成员、派发工作或创建执行计划。",
+    "should_trigger": false
+  },
+  {
+    "query": "请只输出本次重构的依赖图与可并行任务，不要实施。",
+    "should_trigger": true
+  },
+  {
+    "query": "跨三个模块修复订单金额显示，按现有测试验证。",
+    "should_trigger": false
+  },
+  {
+    "query": "仅对这次大型重构做代码评审并给结论。",
+    "should_trigger": false
+  },
+  {
+    "query": "只设计用户和订单的表结构与索引。",
     "should_trigger": false
   }
 ]

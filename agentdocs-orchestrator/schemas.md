@@ -17,6 +17,8 @@
 先按持久化和恢复需求选模式，再按真实能力选执行器。平台是否可用只影响执行器，不改变持久化模式；不使用数字评分阈值。
 原生派发与原生结果可承载工作单元契约，无须另建 `agent_tasks/` 或 `results/` 文件。Full 中须在 master plan 或 final output 保存可持久读取的证据摘要；仅有易失句柄不足以验收或清理。
 workflow 是协调者确认的状态权威，master plan 是镜像；执行者结果只提供证据。`status_owner: coordinator`，执行者不写共享计划。
+下文 master plan、final output、工作单和文件式结果路径均为活动期创建位置。可选暂存后通过 Closure manifest 的 `runtime_path` 定位保留文件，不按旧路径重建；Direct 仍无产物。
+`done` 为保留容器名，不能作为任务 ID；`runtime/`、`runtime/done/`、根级 `done/` 均不可作为任务移动/删除目标。
 
 ## Complexity Assessment
 
@@ -68,10 +70,14 @@ Closure 必须包含：
 - `memory` 决策：completed + 主题路径；skipped (no-new-knowledge)；或 not applicable + 原因。
 - `evidence_destination`：最小持久证据的准确路径、来源与保留理由；无需额外证据时注明原因。
 - `archive_path`：准确归档目标及实际移动结果，未归档时记阻塞。
+- `runtime_path`：实际 runtime 目录；未移动为活动路径，已移动为核验后的暂存路径，无 runtime 或已删除时说明实际状态及原准确路径；部分移动时列两处实际残留。
+- `relocation`：未选用记 not selected；选用则含准确 `source`、`target`、`task_identity`、`move_status`（planned / moved / blocked / partial / unknown）及 `verification_before`、`verification_after`；记录碰撞、中断或部分移动的事实，不把计划当结果。
 - `cleanup`：completed 或 retained；收尾前可记待处理，不宣称已完成。
 - retained 每项记录准确 path/handle、owner、reason、next_action 及适用复查条件；部分成功整体仍为 retained。
 
 归档与清理分开判定；满足归档门槛后可保留 runtime，不能因此判实施失败，也不能声称已清理。
+明确授权并核验通过后直接删除；无删除授权时原地保留并记 retained；可选 MOVE 严格遵循 [cleanup-policy.md](cleanup-policy.md#optional-runtime-staging)，移动后仍 retained，不复制永久 runtime 档案。
+workflow 归档与 runtime 移动均须重算双向链接、回填 manifest 各项实际位置并前后验证；未知归属原地保留，冲突或部分移动不覆盖、合并或重做。
 
 ## Runtime Master Plan
 

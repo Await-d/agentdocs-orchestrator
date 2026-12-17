@@ -1,0 +1,54 @@
+[
+  {
+    "query": "帮我设计商城订单和商品的数据库表结构。",
+    "should_trigger": true
+  },
+  {
+    "query": "根据这些 TypeScript 接口反推出关系数据库表。",
+    "should_trigger": true
+  },
+  {
+    "query": "给这个 ER 模型设计 PostgreSQL 表及外键。",
+    "should_trigger": true
+  },
+  {
+    "query": "只画学生选课的 Mermaid ER 图。",
+    "should_trigger": true
+  },
+  {
+    "query": "Design a composite index strategy for these tables and access patterns.",
+    "should_trigger": true
+  },
+  {
+    "query": "用户可以下多个订单，帮我写一个需求文档。",
+    "should_trigger": false
+  },
+  {
+    "query": "帮我写一个查询最近 30 天订单的 SQL。",
+    "should_trigger": false
+  },
+  {
+    "query": "MySQL 与 PostgreSQL 选哪个？",
+    "should_trigger": false
+  },
+  {
+    "query": "给现有表补一个字段的 migration。",
+    "should_trigger": false
+  },
+  {
+    "query": "只设计 REST API 和 JSON 返回格式。",
+    "should_trigger": false
+  },
+  {
+    "query": "解释一下数据库索引是什么。",
+    "should_trigger": false
+  },
+  {
+    "query": "把这份 Prisma schema 原样转换成 SQL。",
+    "should_trigger": false
+  },
+  {
+    "query": "只压缩 .agentdocs/index.md 的索引导航。",
+    "should_trigger": false
+  }
+]

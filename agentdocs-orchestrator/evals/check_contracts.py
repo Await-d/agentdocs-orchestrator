@@ -82,6 +82,11 @@ def check_docs():
     skill = (ROOT / "SKILL.md").read_text()
     require(skill.startswith("---\nname: agentdocs-orchestrator\n"), "skill identity changed")
     require(len(skill.splitlines()) <= 150, "entry exceeds 150 lines")
+    entry_text = outside_fences(skill, "SKILL.md")
+    for resource in ("RULES.md", "execution-adapters.md", "workflow.md", "state-machine.md",
+                     "schemas.md", "templates.md", "plan-maintenance-policy.md", "memory-policy.md",
+                     "cleanup-policy.md", "validation.md", "cli-integration.md", "examples.md"):
+        require(f"({resource})" in entry_text, f"entry: missing route {resource}")
     for alias in ("member", "teammate", "worker", "成员", "队友", "子代理"):
         require(alias in skill, f"missing executor alias: {alias}")
 
@@ -94,6 +99,22 @@ def check_closure_contracts():
     require("复用成员保持在线，不删除或关闭" in cleanup and "所有写入者已关闭" not in cleanup, "closure: reused member lifetime conflict")
     require("Direct 在当前上下文记录记忆决定" in memory, "memory: Direct context scope missing")
     require("共享 workflow 和 master plan 仅由协调者验收后更新" in workflow and "除非被明确分配此职责" not in workflow, "workflow: coordinator authority conflict")
+    require("删除前确认用户已明确授权目标和范围" in cleanup and "缺少授权时不删除" in cleanup,
+            "closure: deletion authorization missing")
+    staging_rules = {
+        "正常收尾直接删除核验通过的 runtime，无须经过暂存": "default direct deletion",
+        "未知归属、未知写入者或检查失败均阻止整目录移动": "staging ownership gate",
+        "仅以不覆盖、不合并的 MOVE 执行": "staging collision gate",
+        "部分移动、两处并存或身份不明均记 retained": "staging recovery gate",
+        "以及 `runtime/done/` 下的实际任务子目录": "staging audit scope",
+        "`runtime/`、`runtime/done/`、根级 `done/` 本身绝非删除目标": "staging root boundary",
+    }
+    for clause, label in staging_rules.items():
+        require(clause in cleanup, f"closure: {label} missing")
+    for filename in ("schemas.md", "templates.md"):
+        text = (ROOT / filename).read_text()
+        for field in ("runtime_path", "relocation", "move_status", "verification_before", "verification_after"):
+            require(field in text, f"{filename}: staging field {field} missing")
 
 
 def check_evals():

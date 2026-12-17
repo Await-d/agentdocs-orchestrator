@@ -60,6 +60,63 @@
         "All tables include id, created_at, updated_at standard columns",
         "Contains a Design Notes section addressing the coupon usage tracking approach"
       ]
+    },
+    {
+      "id": 4,
+      "prompt": "帮我设计用户和订单的数据库，用户可以没有订单，每个订单恰好属于一个用户。登录由外部服务负责，未指定其他信息。",
+      "expected_output": "声明合理假设后直接给出完整设计。",
+      "files": [],
+      "expectations": [
+        "未停在追问阶段，声明默认 MySQL 方言。",
+        "orders.user_id 为非空外键，用户可以没有订单。",
+        "没有凭空添加 password_hash、软删除或级联删除。",
+        "关系表、ER 图、DDL、索引及备注一致。"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "只给 Mermaid ER 图：学生可选多门课，课程可有多个学生，选课记录有成绩。",
+      "expected_output": "只交付 erDiagram 代码块。",
+      "files": [],
+      "expectations": [
+        "图中有选课关联实体及成绩属性。",
+        "两条一对多关系基数正确。",
+        "不额外生成 DDL、索引章节或长篇说明。"
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "只设计 SQLite 建表 DDL：项目可有多个任务，任务必须属于项目，任务可有上级任务。用整型主键。",
+      "expected_output": "使用 SQLite 内联外键和可空自引用。",
+      "files": [],
+      "expectations": [
+        "项目外键 NOT NULL，自引用外键可空。",
+        "INTEGER PRIMARY KEY，声明启用外键的前提或 PRAGMA。",
+        "不使用 ALTER TABLE ADD CONSTRAINT、AUTO_INCREMENT 或 ON UPDATE CURRENT_TIMESTAMP。"
+      ]
+    },
+    {
+      "id": 7,
+      "prompt": "设计 PostgreSQL 用户和订单表，用户软删除后邮件可复用，活动用户邮件必填且唯一。常按用户查最新 20 笔订单。",
+      "expected_output": "有效邮件部分唯一索引和按用户、时间访问的索引。",
+      "files": [],
+      "expectations": [
+        "email 非空，唯一索引仅覆盖 deleted_at IS NULL。",
+        "不以普通 UNIQUE(email, deleted_at) 保证活动邮件唯一。",
+        "订单索引以 user_id 开头并支持时间排序，说明写入成本。",
+        "区分建议和实际执行计划验证结果。"
+      ]
+    },
+    {
+      "id": 8,
+      "prompt": "项目要求学生与班级的纯关联表使用联合主键。只给该表设计，每对只能出现一次。",
+      "expected_output": "尊重已有联合主键约定。",
+      "files": [],
+      "expectations": [
+        "由学生和班级外键组成联合主键。",
+        "未额外添加代理 id。",
+        "保留 created_at、updated_at，未重复建立同列唯一约束。"
+      ]
     }
   ]
 }

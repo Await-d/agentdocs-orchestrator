@@ -2,6 +2,7 @@
 
 契约见 [schemas.md](schemas.md)，状态见 [state-machine.md](state-machine.md)。接受等价中文标题；emoji 不影响语义。占位项应填写实际值，无值写明原因。
 Direct 不创建编排文件；Lightweight 仅用 workflow；Full 增加 master plan 和 final output。工作单与结果可通过原生接口传递，无须复制成独立文件。
+下列 runtime 路径均为活动期创建位置；可选 MOVE 后按归档 workflow 的 Closure manifest 中实际 `runtime_path` 定位 master/final/result 等文件，不重建旧路径。
 
 ## Workflow Document
 
@@ -52,11 +53,21 @@ status_owner: coordinator
 - memory: [completed + 主题路径 / skipped (no-new-knowledge) / not applicable + 原因]
 - evidence_destination: [准确持久路径、来源、保留理由；无需额外证据则说明]
 - archive_path: .agentdocs/workflow/done/<task-id>.md — [实际结果或阻塞]
+- runtime_path: [实际准确目录；无/已删除写状态及原路径；部分移动列两处残留]
+- relocation: [未选用为 not selected；选用时展开下列字段]
+  - source: .agentdocs/runtime/<task-id>/
+  - target: .agentdocs/runtime/done/<task-id>/
+  - task_identity: [工作流 ID、归属清单及内容身份依据]
+  - move_status: [planned / moved / blocked / partial / unknown；实际结果]
+  - verification_before: [completed、验收、已归档、写入停止/释放、全部归属、真实路径/符号链接、目标不存在、链接映射]
+  - verification_after: [两端实际路径/内容/身份、manifest 实际位置、workflow/runtime 链接核验；中断列阻塞]
 - cleanup: [待处理；核验后填 completed / retained]
 - retained: [每项 path/handle、owner、reason、next_action、适用复查条件；无则 none]
 ```
 
 清单按实际项展开，不用笼统路径替代准确归属；收尾依据 [cleanup-policy.md](cleanup-policy.md)。归档成功不等于清理完成。
+授权明确且核验通过后直接删除 runtime；无删除授权时原地保留；暂存是可选 MOVE，仍为 retained。未知归属阻止整目录移动与删除并原地保留；碰撞停止，部分移动不重做、不重建、不盲删两端。
+`done` 不作任务 ID；runtime 根、runtime/done 与根级 done 容器均不可作为任务移动/删除目标。移动 workflow 和 runtime 时分别重算双向链接并前后核验。
 Direct 在上下文使用同样七个 Complexity Assessment 字段，将 chosen_mode 填为 Direct，不新建 workflow。
 
 ## Runtime Master Plan

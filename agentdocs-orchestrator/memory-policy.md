@@ -13,6 +13,12 @@
 | `workflow/done/<task-id>.md` | 任务细节、验收结论、决策经过与证据引用 | 无关任务的资料 |
 | `evidence/<task-id>/` | 必须长期保留的审计证据 | runtime 全量副本、可重建的临时产物 |
 | `runtime/<task-id>/` | 执行协调与临时结果 | 唯一一份仍需长期引用的知识或证据 |
+| `runtime/done/<task-id>/` | 可选待清理暂存，仍为 retained | 永久档案、全量归档副本或唯一长期证据 |
+
+runtime 布局为 `runtime/<task-id>/`（活动）与 `runtime/done/<task-id>/`（可选暂存）；Direct 不创建任一目录。
+删除须明确授权并通过清理策略的核验；可选 MOVE 的门槛、归属及恢复检查以清理策略为准，未知归属必须原地保留。
+`done` 是保留容器名而非任务 ID，runtime 根与 done 容器不可作为任务删除目标；暂存不改变知识/证据的持久边界。
+归档 workflow 的 Closure manifest 记录实际 runtime 路径；workflow 归档与 runtime 移动后均须重算、验证受影响链接。
 
 ## Index Budget
 

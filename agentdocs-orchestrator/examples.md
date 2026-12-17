@@ -42,7 +42,7 @@
 | A 的分配句柄 | 已完成且结果已收集，释放本任务拥有的句柄并核验 |
 | A 的失败 attempt-1 与成功 attempt-2 | 审计需要，保存至 `evidence/260701-a/`，核验完整性并更新引用 |
 | A 的 workflow / master plan | 验收通过后同步 TODO、状态与计划漂移，生成 `final_output.md` |
-| A 的 runtime | 无活跃写入者，但发现未列入 manifest 的 `external-note.txt`，暂不整目录删除 |
+| A 的 runtime | 无活跃写入者，但发现未列入 manifest 的 `external-note.txt`，暂不整目录移动或删除 |
 | B 的 runtime、成员与锁 | 不操作，不因 A 完成而停止或清理 |
 
 按 [schemas.md](schemas.md) 核验 A 的产物；两次 attempt 使用独立证据，零退出不能替代验收。
@@ -51,6 +51,16 @@
 结果记录 `cleanup: retained`：`runtime/260701-a/` 因未知文件保留，协调者负责核实归属后复查准确路径。
 B 保持原状态；不能因 A 已归档而宣称 runtime 已清空。恢复收尾时复用归档与 manifest，不覆盖目标。
 所有删除须另通过 [cleanup-policy.md](cleanup-policy.md) 的路径、符号链接、归属及写入者检查。
+
+### 后续归属已核实，选择可选暂存
+
+这是上述保留之后的一次明确复查：协调者依据创建记录与内容核验，确认 `external-note.txt` 属于 A，补入 manifest；原先未知时必须原地保留的结论不变。
+A 的任务执行均 completed、验收通过且 workflow 已归档；再次确认全部目录内容归属、A 写入者已停止/释放写入权，B 仍不操作。
+因等待复核尝试日志而暂留，选择 MOVE：source=`runtime/260701-a/`，target=`runtime/done/260701-a/`；先记录身份清单、前检查和 planned，确认真实路径/符号链接安全、目标不存在。
+用不覆盖、不合并的移动后，核验源不存在、目标内容身份完整，回填 `runtime_path` 为目标、`move_status: moved`、各输出的实际路径及后检查。
+workflow 归档时已重算链接；runtime 移动后再次重算并验证归档 workflow → master/final/result、runtime → workflow 和证据链接。
+仍记录 `cleanup: retained`：reason=等待尝试日志复核，owner=协调者，next_action=复核后按准确路径删除，复查条件=日志复核结论已记录；不复制永久 runtime 档案。
+若目标已存在则停止；若中断且两端有残留，逐一核对两处准确路径与任务身份、记 partial/retained，不重做 MOVE、不重建、不盲删任一端。
 
 ## 3. API 称为 members，仍执行真实并行
 

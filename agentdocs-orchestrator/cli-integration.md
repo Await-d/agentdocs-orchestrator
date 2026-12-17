@@ -26,38 +26,8 @@ CLI 是显式选用且已可用时的可选执行器。优先级与模式路由�
 - 启动前创建 stdout、stderr 文件；成功、非零退出、启动失败、超时均保留两份文件，即使为空。
 - 同时记录开始/结束时间、退出码或启动错误、超时标记、句柄、输入版本和验收证据路径。
 
-以下为 **Python 风格伪代码**，函数均为待实现的语义接口，不是可运行库或真实工具名：
-
-```python
-for attempt in range(1, max_attempts + 1):
-    logs = open_exclusive_attempt_logs(task.id, attempt)  # stdout 与 stderr
-    process = None
-    try:
-        process = launch_argv(argv, cwd=task.cwd, logs=logs, shell=False)
-        outcome = wait_with_deadline(process, timeout)
-    except Timeout:
-        stop_owned_process_tree(process)
-        require_stopped_and_waited(process)  # 必须确认退出，不能只发终止信号
-        outcome = timed_out()
-    except LaunchError as error:
-        outcome = launch_failed(error)
-    finally:
-        flush_close_and_preserve(logs)  # 所有路径均保留，不只成功路径
-    save_attempt_metadata(outcome, process, logs)
-    if outcome.exit_code == 0 and verify_acceptance(task, logs):
-        coordinator_sync_verified_task(task)
-        break
-    record_failure_and_dependency_impact(task, attempt, outcome)
-    if not transient_and_safe_to_repeat(task, outcome) or attempt == max_attempts:
-        break
-    bounded_delay_before_next_attempt(attempt)
-```
-
-实际实现还须覆盖宿主异常、用户取消、子进程树和日志写入失败；任何仍存活的写入者都会阻止重试和清理。
-采用独立日志文件可避免管道未排空导致阻塞，并让超时后的部分输出仍可取证。
-零退出仅代表进程成功退出；产物缺失、格式错误或验收失败仍是任务失败。
-协调者检查产物、文件范围和验收条件后，才能按 [state-machine.md](state-machine.md) 更新完成状态。
-artifact 章节与同步字段遵循 [schemas.md](schemas.md)，伪代码没有代替这些记录。
+启动、超时、取消、宿主异常和日志写入失败均需保留本次可用证据并核实进程树状态；仍有写入者时暂停重试和清理。
+独立日志文件可避免管道未排空导致阻塞。按 [schemas.md](schemas.md) 记录结果；零退出仍须核验交付、文件范围及验收条件，再由协调者按 [state-machine.md](state-machine.md) 同步。
 
 ## 超时与重试
 

@@ -13,7 +13,7 @@ workflow 是协调者确认的状态权威；Full 的 master plan 镜像该状�
 | completed | 验收通过且 workflow 与适用镜像已同步 | coordinator |
 | failed | 本次尝试失败或取消，等待明确处置 | coordinator |
 | abandoned | 有意终止该逻辑任务并记录理由 | coordinator |
-| archived | 仅工作流级：已通过归档门槛并移至 done/ | coordinator |
+| archived | 仅工作流级：已通过归档门槛并移至 workflow/done/ | coordinator |
 
 原生进程退出、成员回复或平台显示 done 只代表执行事件，不代表 completed。
 不增加 submitted 或 Retrying 状态；收集、验收、同步进度记录在日志中。
@@ -79,4 +79,6 @@ waiting 不直接进入 running；先确认就绪转 pending。禁止把单个�
 
 archived 只描述工作流。归档与 runtime 删除是独立判定：门槛通过后可归档并记录 cleanup: retained。
 保留本身不表示实施失败；每项必须列准确 path/handle、owner、reason、next_action 及适用复查条件。
+可选 runtime/done 暂存还须执行 completed、验收且归档完成、写入者已核验停止/释放写入权及全部内容归属确认；允许 abandoned 的工作流归档门槛不能自动授权此移动。
+暂存只改变 manifest 中的实际路径，仍为 cleanup: retained；runtime/done 的 done 不代表任务状态或清理完成。未知归属阻止整目录移动与删除并原地保留，细则以清理策略为准。
 仅逐项后检查通过且无未解释遗留时才写 cleanup: completed；部分清理成功整体仍为 retained，不声称已全部清理。
